@@ -1,6 +1,8 @@
+"""A short letter for the morning after a first crypto mistake, kept warm."""
+
 import os
 
-ENTRY = (
+LETTER = (
     "Hey \u2014 first, breathe. That sick drop in your stomach isn't proof you're bad at this; "
     "it's the tuition everyone pays once, usually for trusting excitement more than a plan. "
     "Keep the lesson, not the shame: next time, decide the amount you can afford to lose and "
@@ -8,24 +10,29 @@ ENTRY = (
     "you bought information the expensive way. I'm still in your corner, and one bad trade "
     "doesn't get to name you."
 )
-MAX_CHARS = 700  # the gate accepts 1..700 characters
+CAP = 700
+FILENAME = "entry.txt"
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_letter():
+    cleaned = LETTER.strip()
+    if not 1 <= len(cleaned) <= CAP:
+        raise ValueError("letter longer than the cap allows")
+    return cleaned
+
+
+def destination():
+    folder = "/output"
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError:
+        return FILENAME
+    return os.path.join(folder, FILENAME)
 
 
 def main():
-    out_dir = "/output"
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-    except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+    with open(destination(), "w", encoding="utf-8") as handle:
+        handle.write(checked_letter())
 
 
 if __name__ == "__main__":
